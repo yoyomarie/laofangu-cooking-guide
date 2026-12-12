@@ -179,6 +179,18 @@ html, body {
   color: #fff;
 }
 
+.channel-pill.active[data-channel="xiaogaojie"] {
+  background: #7A4B7C;
+  border-color: #7A4B7C;
+  color: #fff;
+}
+
+.channel-pill.active[data-channel="wanggang"] {
+  background: #C85219;
+  border-color: #C85219;
+  color: #fff;
+}
+
 .ch-sub {
   font-size: 11.5px;
   opacity: 0.82;
@@ -199,6 +211,14 @@ html, body {
 .ch-badge.masa {
   background: var(--indigo-soft);
   color: var(--indigo);
+}
+.ch-badge.xiaogaojie {
+  background: #F4EAF5;
+  color: #723F74;
+}
+.ch-badge.wanggang {
+  background: #FDECE3;
+  color: #B84712;
 }
 
 /* Search Bar */
