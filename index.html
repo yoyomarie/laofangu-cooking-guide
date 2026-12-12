@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="老飯骨廚藝" />
+  <meta name="apple-mobile-web-app-title" content="大師廚藝指南" />
   <meta name="theme-color" content="#FAF6F0" />
-  <title>老飯骨・廚藝指南｜76 道食譜 × 198 條煮食小撇步</title>
+  <title>大師廚藝指南｜老飯骨 × MASA（135 道食譜 × 297 條小撇步）</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,16 +15,24 @@
     <div class="header-inner">
       <div class="brand-row">
         <div class="brand">
-          <div class="brand-seal" aria-hidden="true">飯骨</div>
+          <div class="brand-seal" aria-hidden="true">廚藝</div>
           <div>
-            <h1>老飯骨・廚藝指南</h1>
-            <p class="subtitle">國宴大師 76 道食譜 × 198 條萬用煮食小撇步｜學習與落廚即查工具</p>
+            <h1>大師廚藝指南・老飯骨 × MASA</h1>
+            <p class="subtitle">135 道精選食譜 × 297 條萬用煮食小撇步｜國宴中餐 × 日式家常</p>
           </div>
         </div>
         <div class="header-actions">
           <button id="btnRandomDish" class="btn-ghost" title="唔知今晚煮咩？隨機抽一道菜">🎲 今晚煮咩好</button>
-          <a class="btn-ghost" href="https://www.youtube.com/@LaoFanGu" target="_blank" rel="noopener">▶ 老飯骨頻道</a>
+          <a class="btn-ghost" href="https://www.youtube.com/@LaoFanGu" target="_blank" rel="noopener">▶ 老飯骨</a>
+          <a class="btn-ghost" href="https://www.youtube.com/@masacooking" target="_blank" rel="noopener">▶ MASA</a>
         </div>
+      </div>
+
+      <!-- Channel Switcher -->
+      <div class="channel-bar" role="group" aria-label="頻道切換">
+        <button class="channel-pill active" data-channel="ALL">🌐 全部大師 <span class="ch-sub">135道</span></button>
+        <button class="channel-pill" data-channel="laofangu">🥢 老飯骨・國宴中餐 <span class="ch-sub">76道</span></button>
+        <button class="channel-pill" data-channel="masa">🍱 MASA・日式家常 <span class="ch-sub">59道</span></button>
       </div>
 
       <!-- Unified Instant Search -->
@@ -54,10 +62,10 @@
       <!-- Main View Tabs -->
       <nav class="tabs-bar" role="tablist">
         <button class="tab-btn active" data-tab="recipes" role="tab" aria-selected="true">
-          🍲 食譜大全 <span class="tab-count" id="countRecipes">76</span>
+          🍲 食譜大全 <span class="tab-count" id="countRecipes">135</span>
         </button>
         <button class="tab-btn" data-tab="tips" role="tab" aria-selected="false">
-          💡 煮食小撇步 <span class="tab-count" id="countTips">198</span>
+          💡 煮食小撇步 <span class="tab-count" id="countTips">297</span>
         </button>
         <button class="tab-btn" data-tab="favorites" role="tab" aria-selected="false">
           ⭐ 我的收藏 <span class="tab-count" id="countFavs">0</span>

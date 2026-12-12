@@ -10,10 +10,10 @@
   const RECIPE_BY_ID = Object.fromEntries(RECIPES.map(r => [r.id, r]));
   const TIP_BY_ID = Object.fromEntries(TIPS.map(t => [t.id, t]));
 
-  const RECIPE_CATS = ["豬肉料理", "牛羊肉料理", "雞鴨禽類", "海鮮河鮮", "素菜豆製品蛋類", "主食飯麵餅", "涼菜醬料其他"];
+  const RECIPE_CATS = ["豬肉料理", "牛羊肉料理", "雞鴨禽類", "海鮮河鮮", "素菜豆製品蛋類", "湯羹燉品", "主食飯麵餅", "甜點烘焙", "涼菜醬料其他"];
   const ING_TAGS = ["牛肉", "豬肉", "羊肉", "雞鴨鵝", "魚蝦蟹海鮮", "豆腐豆製品", "蛋類", "飯麵主食", "菌菇蔬菜"];
   const METHOD_TAGS = ["快炒爆炒", "燉燜紅燒", "油炸酥脆", "清蒸扣蒸", "煎烤烙餅", "滷煮汆燙", "麵點烘焙"];
-  const SCENE_TAGS = ["家常快手", "下飯神器", "宴客硬菜", "精準碗汁", "免油炸", "需高壓鍋", "精簡備料"];
+  const SCENE_TAGS = ["家常快手", "下飯神器", "日式定食便當", "宴客硬菜", "精準碗汁", "免油炸", "需高壓鍋", "精簡備料"];
 
   const TIP_STAGES = [
     { order: 1, label: "① 備料去腥", cat: "食材處理與去腥" },
@@ -53,6 +53,7 @@
   // State
   const state = {
     tab: "recipes", // recipes | tips | favorites
+    channel: "ALL", // ALL | laofangu | masa
     query: "",
     activePreset: null,
     // Recipe filters
@@ -166,6 +167,7 @@
 
   function getFilteredRecipes() {
     let list = RECIPES.filter(r => {
+      if (state.channel !== "ALL" && r.channel !== state.channel) return false;
       if (state.rCat !== "ALL" && r.category !== state.rCat) return false;
       if (state.rMethod !== "ALL" && !r.method_tags.includes(state.rMethod)) return false;
       if (state.rScene !== "ALL" && !r.scene_tags.includes(state.rScene)) return false;
@@ -208,6 +210,7 @@
 
   function getFilteredTips() {
     let list = TIPS.filter(t => {
+      if (state.channel !== "ALL" && t.channel !== state.channel) return false;
       if (state.tStage !== 0 && t.stage_order !== state.tStage) return false;
       if (state.tApplies !== "ALL" && !t.applies_to.includes(state.tApplies)) return false;
       if (state.query.trim() && !matchesQuery(tipSearchText(t), state.query)) return false;
@@ -233,8 +236,10 @@
 
   function updateTabCounts() {
     const q = state.query.trim();
-    const rCnt = q ? RECIPES.filter(r => matchesQuery(recipeSearchText(r), q)).length : RECIPES.length;
-    const tCnt = q ? TIPS.filter(t => matchesQuery(tipSearchText(t), q)).length : TIPS.length;
+    const byChR = state.channel === "ALL" ? RECIPES : RECIPES.filter(r => r.channel === state.channel);
+    const byChT = state.channel === "ALL" ? TIPS : TIPS.filter(t => t.channel === state.channel);
+    const rCnt = q ? byChR.filter(r => matchesQuery(recipeSearchText(r), q)).length : byChR.length;
+    const tCnt = q ? byChT.filter(t => matchesQuery(tipSearchText(t), q)).length : byChT.length;
     $("countRecipes").textContent = rCnt;
     $("countTips").textContent = tCnt;
     $("countFavs").textContent = state.favRecipes.size + state.favTips.size;
@@ -288,7 +293,7 @@
         <div class="filter-row">
           <div class="filter-row-label">煮飯流程</div>
           <div class="filter-pills">
-            <button class="pill ${state.tStage === 0 ? "active-accent" : ""}" data-tstage="0">全部階段 (198)</button>
+            <button class="pill ${state.tStage === 0 ? "active-accent" : ""}" data-tstage="0">全部階段</button>
             ${TIP_STAGES.map(s => `<button class="pill ${state.tStage === s.order ? "active-accent" : ""}" data-tstage="${s.order}">${s.label}</button>`).join("")}
           </div>
         </div>
@@ -321,6 +326,7 @@
       <article class="recipe-card" data-open-recipe="${r.id}">
         <div class="card-top">
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <span class="ch-badge ${escHtml(r.channel || "laofangu")}">${escHtml(r.channel_label || "老飯骨")}</span>
             <span class="cat-badge">${escHtml(r.category)}</span>
             <span class="diff-badge d${r.difficulty}">${escHtml(r.difficulty_label)}</span>
           </div>
@@ -352,7 +358,10 @@
     return `
       <article class="tip-card">
         <div class="card-top">
-          <span class="stage-badge stage-${t.stage_order}">${escHtml(t.stage)}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <span class="ch-badge ${escHtml(t.channel || "laofangu")}">${escHtml(t.channel_label || "老飯骨")}</span>
+            <span class="stage-badge stage-${t.stage_order}">${escHtml(t.stage)}</span>
+          </div>
           <button class="star-btn ${starred ? "starred" : ""}" data-fav-tip="${t.id}" title="${starred ? "取消收藏" : "加入收藏"}">${starred ? "★" : "☆"}</button>
         </div>
         <h3 class="tip-title">${highlightQuery(t.title)}</h3>
@@ -380,8 +389,20 @@
       btn.setAttribute("aria-selected", active ? "true" : "false");
     });
 
+    // Update channel pills active UI
+    document.querySelectorAll(".channel-pill").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.channel === state.channel);
+    });
+
     // Update quick pills active UI
-    document.querySelectorAll(".quick-pill").forEach(btn => {
+    document.querySelectorAll(".channel-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.channel = btn.dataset.channel;
+      render();
+    });
+  });
+
+  document.querySelectorAll(".quick-pill").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.preset === state.activePreset);
     });
 
@@ -391,7 +412,8 @@
     if (state.tab === "recipes") {
       resultsGrid.classList.remove("tips-layout");
       const list = getFilteredRecipes();
-      resultSummaryText.textContent = `顯示 ${list.length} / ${RECIPES.length} 道食譜`;
+      const totalR = state.channel === "ALL" ? RECIPES.length : RECIPES.filter(r => r.channel === state.channel).length;
+      resultSummaryText.textContent = `顯示 ${list.length} / ${totalR} 道食譜`;
       if (!list.length) {
         resultsGrid.innerHTML = "";
         emptyState.classList.remove("hidden");
@@ -402,7 +424,8 @@
     } else if (state.tab === "tips") {
       resultsGrid.classList.add("tips-layout");
       const list = getFilteredTips();
-      resultSummaryText.textContent = `顯示 ${list.length} / ${TIPS.length} 條煮食小撇步`;
+      const totalT = state.channel === "ALL" ? TIPS.length : TIPS.filter(t => t.channel === state.channel).length;
+      resultSummaryText.textContent = `顯示 ${list.length} / ${totalT} 條煮食小撇步`;
       if (!list.length) {
         resultsGrid.innerHTML = "";
         emptyState.classList.remove("hidden");
@@ -457,6 +480,7 @@
     const recChecks = state.checks[r.id] || { ing: [], seas: [], steps: [] };
 
     modalBadges.innerHTML = `
+      <span class="ch-badge ${escHtml(r.channel || "laofangu")}">${escHtml(r.channel_label || "老飯骨")}</span>
       <span class="cat-badge">${escHtml(r.category)}</span>
       <span class="diff-badge d${r.difficulty}">${escHtml(r.difficulty_label)}</span>
       ${r.method_tags.map(m => `<span class="mini-tag">${escHtml(m)}</span>`).join("")}
@@ -545,7 +569,7 @@
         ${linkedTips.length ? `
           <div class="detail-card">
             <div class="detail-card-head">
-              <h3>🧠 關聯老飯骨底層小撇步（${linkedTips.length}）</h3>
+              <h3>🧠 關聯底層煮食小撇步（${linkedTips.length}）</h3>
             </div>
             ${linkedTips.map(t => `
               <div class="linked-tip-item">
@@ -620,7 +644,7 @@
 
   function formatRecipeForChatGPT(r) {
     return [
-      `# ${r.dish_name}（老飯骨國宴大師做法）`,
+      `# ${r.dish_name}（${r.channel_label || "老飯骨"} 做法）`,
       `- 分類：${r.category}｜技法：${r.cooking_method}`,
       `- 原片：${r.url}`,
       "",
@@ -656,6 +680,13 @@
     btn.addEventListener("click", () => {
       state.tab = btn.dataset.tab;
       state.activePreset = null;
+      render();
+    });
+  });
+
+  document.querySelectorAll(".channel-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.channel = btn.dataset.channel;
       render();
     });
   });
