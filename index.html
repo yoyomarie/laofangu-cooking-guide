@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="老飯骨廚藝" />
+  <meta name="theme-color" content="#FAF6F0" />
+  <title>老飯骨・廚藝指南｜76 道食譜 × 198 條煮食小撇步</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-seal" aria-hidden="true">飯骨</div>
+          <div>
+            <h1>老飯骨・廚藝指南</h1>
+            <p class="subtitle">國宴大師 76 道食譜 × 198 條萬用煮食小撇步｜學習與落廚即查工具</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btnRandomDish" class="btn-ghost" title="唔知今晚煮咩？隨機抽一道菜">🎲 今晚煮咩好</button>
+          <a class="btn-ghost" href="https://www.youtube.com/@LaoFanGu" target="_blank" rel="noopener">▶ 老飯骨頻道</a>
+        </div>
+      </div>
+
+      <!-- Unified Instant Search -->
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="即時搜尋菜名、食材、調味料或技巧（例：牛肉、去腥、油溫、明油、高壓鍋、回鍋肉⋯）"
+          autocomplete="off"
+        />
+        <button id="btnClearSearch" class="clear-search hidden" title="清除搜尋">✕</button>
+      </div>
+
+      <!-- Kitchen Quick Presets -->
+      <div class="quick-bar" aria-label="落廚場景快查">
+        <span class="quick-label">落廚快查：</span>
+        <button class="quick-pill" data-preset="deodorize">🥩 肉類去腥</button>
+        <button class="quick-pill" data-preset="oiltemp">🔥 油溫與火候</button>
+        <button class="quick-pill" data-preset="sauce">🥣 碗汁與調味</button>
+        <button class="quick-pill" data-preset="timing">⏱️ 落料時機</button>
+        <button class="quick-pill" data-preset="nonstick">🍳 焯水防粘鍋</button>
+        <button class="quick-pill" data-preset="quickdish">⚡ 新手快手菜</button>
+        <button class="quick-pill" data-preset="ricekiller">🍚 下飯神器</button>
+      </div>
+
+      <!-- Main View Tabs -->
+      <nav class="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="recipes" role="tab" aria-selected="true">
+          🍲 食譜大全 <span class="tab-count" id="countRecipes">76</span>
+        </button>
+        <button class="tab-btn" data-tab="tips" role="tab" aria-selected="false">
+          💡 煮食小撇步 <span class="tab-count" id="countTips">198</span>
+        </button>
+        <button class="tab-btn" data-tab="favorites" role="tab" aria-selected="false">
+          ⭐ 我的收藏 <span class="tab-count" id="countFavs">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Filter & Sort Controls Panel -->
+    <section class="controls-panel" id="controlsPanel">
+      <div class="controls-top">
+        <div class="result-summary">
+          <span id="resultSummaryText">顯示 76 道食譜</span>
+          <button id="btnResetFilters" class="btn-link hidden">重置所有篩選</button>
+        </div>
+
+        <div class="sort-wrap">
+          <label for="sortSelect">排序方式：</label>
+          <select id="sortSelect"></select>
+        </div>
+      </div>
+
+      <!-- Dynamic Filter Groups injected by app.js -->
+      <div id="filterGroups" class="filter-groups"></div>
+    </section>
+
+    <!-- Results Grid -->
+    <section id="resultsGrid" class="results-grid" aria-live="polite"></section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="empty-state hidden">
+      <div class="empty-icon">🥢</div>
+      <h3 id="emptyTitle">暫時搵唔到符合條件嘅內容</h3>
+      <p id="emptyDesc">試吓減少幾個篩選標籤，或者換個關鍵字搜尋。</p>
+      <button id="btnEmptyReset" class="btn-primary">顯示全部內容</button>
+    </section>
+  </main>
+
+  <!-- Recipe Detail Modal / Cooking Mode -->
+  <div id="recipeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet" id="modalSheet">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-badges" id="modalBadges"></div>
+          <h2 id="modalTitle"></h2>
+        </div>
+        <div class="modal-actions">
+          <button id="btnFocusMode" class="btn-outline" title="放大字體，方便落廚睇步驟">👨‍🍳 專注煮飯模式</button>
+          <button id="btnCopyChatGPT" class="btn-outline" title="複製結構化食譜直接貼去 ChatGPT">📋 複製畀 ChatGPT</button>
+          <button id="btnModalFav" class="btn-outline" title="加入收藏">☆ 收藏</button>
+          <a id="btnModalYoutube" class="btn-outline" href="#" target="_blank" rel="noopener">▶ 原片</a>
+          <button id="btnCloseModal" class="btn-close" aria-label="關閉">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
